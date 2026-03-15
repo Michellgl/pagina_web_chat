@@ -14,9 +14,9 @@
 </head>
 <body class="font-sans antialiased text-gray-900 overflow-hidden bg-slate-900">
     
-    <div class="flex h-screen w-full">
+    <div class="flex h-screen w-full overflow-hidden">
         
-        <div class="w-full md:w-1/3 lg:w-1/4 xl:w-1/5 bg-slate-900 border-r border-slate-800 flex flex-col shadow-2xl z-10">
+        <div class="w-[320px] min-w-[320px] bg-slate-900 border-r border-slate-800 flex flex-col shadow-2xl z-10">
             
             <div class="p-5 bg-slate-900">
                 <h1 class="text-xl font-bold text-white tracking-tight">Mensajería</h1>
@@ -31,6 +31,12 @@
                         </svg>
                     </span>
                     <input type="text" placeholder="Buscar contactos..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-800/50 border border-slate-700 text-white placeholder-slate-500 text-sm focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+
+                    <div class="mt-3">
+                    <button onclick="abrirModalGrupo()"
+                class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded-lg">
+                + Crear Grupo
+                </button>
                 </div>
             </div>
 
@@ -73,8 +79,30 @@
                     @endforeach
                 @endif
             </div>
+            
+            <div class="mt-6">
+                <h3>GRUPOS</h3>
 
-            <div class="p-4 bg-slate-950/50 border-t border-slate-800 flex items-center justify-between mt-auto">
+                @if(isset($groups))
+                    @foreach($groups as $group)
+
+                    <a href="/group/{{ $group->id }}"
+                    class="flex items-center px-3 py-2 hover:bg-slate-700 rounded-lg text-white">
+
+                        <div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center mr-2">
+                            👥
+                        </div>
+
+                        <span>{{ $group->name }}</span>
+
+                    </a>
+
+                    @endforeach
+                @endif
+                </div>
+            </div>
+            
+        <div class="p-4 bg-slate-950/50 border-t border-slate-800 flex items-center justify-between mt-auto">
                 <div class="flex items-center overflow-hidden">
                     <input type="file" id="input-avatar" class="hidden" accept="image/*">
                     <div class="relative group cursor-pointer" onclick="document.getElementById('input-avatar').click()" title="Cambiar foto de perfil">
@@ -91,6 +119,7 @@
                         <p class="text-xs text-green-400">En línea</p>
                     </div>
                 </div>
+                
                 <form method="POST" action="{{ route('logout') }}" class="ml-2">
                     @csrf
                     <button type="submit" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-red-500/20 hover:text-red-400 transition-colors">
@@ -99,11 +128,67 @@
                 </form>
             </div>
         </div>
-
-        <div class="flex-col flex-1 bg-[#F8FAFC] flex relative">
+        <div class="flex flex-col flex-1 bg-[#F8FAFC] relative h-full">
             <div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: url('https://www.transparenttextures.com/patterns/cubes.png');"></div>
+            @if(isset($groupSeleccionado))
 
-            @isset($contactoSeleccionado)
+            <div class="p-4 border-b border-slate-200 bg-white flex items-center">
+                <div class="h-10 w-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white">
+                    👥
+                </div>
+
+                <div class="ml-4">
+                    <h2 class="text-md font-bold text-gray-900">
+                        {{ $groupSeleccionado->name }}
+                    </h2>
+
+                    <span class="text-xs text-gray-500">
+                        Chat de grupo
+                    </span>
+                </div>
+            </div>
+
+
+            <div id="group-messages" class="flex-1 overflow-y-auto p-6 space-y-4">
+
+    <div id="group-messages" class="flex-1 overflow-y-auto p-6 space-y-4">
+
+        @foreach($groupMessages as $mensaje)
+
+        <div class="flex {{ $mensaje->sender_id == auth()->id() ? 'justify-end' : 'justify-start' }}">
+
+            <div class="bg-white border rounded-2xl px-4 py-2 max-w-md shadow">
+
+                <strong class="text-xs text-indigo-600">
+                    {{ $mensaje->sender->name }}
+                </strong>
+
+                <p class="text-sm">
+                    {{ $mensaje->body }}
+                </p>
+
+                <span class="text-[10px] text-gray-400">
+                    {{ $mensaje->created_at->format('H:i') }}
+                </span>
+
+            </div>
+        </div>
+
+        @endforeach
+
+    </div>
+
+    <div class="p-4 border-t bg-white">
+        <form action="/group/{{ $groupSeleccionado->id }}/send" method="POST" class="flex gap-2">
+            @csrf
+            <input type="text" name="body" placeholder="Mensaje al grupo..." class="flex-1 border rounded-lg px-3 py-2">
+            <button class="bg-indigo-600 text-white px-4 py-2 rounded-lg">
+                Enviar
+            </button>
+        </form>
+    </div>
+    @endif
+            @if(isset($contactoSeleccionado))
                 <div class="p-4 border-b border-slate-200 bg-white/80 backdrop-blur-md flex items-center justify-between z-10 shadow-sm">
                     <div class="flex items-center">
                         @if($contactoSeleccionado->email === 'ai@agente.com')
@@ -116,15 +201,14 @@
                         <div class="ml-4">
                             <h2 class="text-md font-bold text-gray-900">{{ $contactoSeleccionado->name }}</h2>
                             <span class="text-xs text-cyan-600 font-medium flex items-center">
-                                <span class="w-2 h-2 bg-cyan-500 rounded-full mr-1.5 inline-block"></span> 
-                                {{ $contactoSeleccionado->email === 'ai@agente.com' ? 'IA Siempre Activa' : 'En línea' }}
+                                <span class="w-2 h-2 bg-cyan-500 rounded-full mr-1.5 inline-block"></span> {{ $contactoSeleccionado->email === 'ai@agente.com' ? 'IA Siempre Activa' : 'En línea' }}
                             </span>
                         </div>
                     </div>
                 </div>
-
-                <div id="chat-messages" class="flex-1 overflow-y-auto p-6 z-10 space-y-4">
-                    @forelse($mensajes as $mensaje)
+                
+                <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-4">
+                    @forelse($messages as $mensaje)
                         <div class="flex {{ $mensaje->sender_id === auth()->id() ? 'justify-end' : 'justify-start' }}">
                             <div class="{{ $mensaje->sender_id === auth()->id() ? 'bg-indigo-600 text-white rounded-tr-sm' : ($contactoSeleccionado->email === 'ai@agente.com' ? 'bg-cyan-50 border border-cyan-100 text-slate-800 rounded-tl-sm' : 'bg-white border border-slate-200 text-slate-800 rounded-tl-sm') }} rounded-2xl px-4 py-2.5 max-w-md shadow-sm">
                                 
@@ -144,7 +228,6 @@
                                         @endif
                                     </div>
                                 @endif
-
                                 @if($mensaje->body)
                                     <p class="text-sm leading-relaxed">{{ $mensaje->body }}</p>
                                 @endif
@@ -157,17 +240,15 @@
                                 </span>
                             </div>
                         </div>
-                    @empty
+                        @empty
                         <div class="flex justify-center mt-10">
-                            <span class="bg-slate-200/50 text-slate-500 text-xs px-3 py-1 rounded-full font-medium">Inicia la conversación con Gemini</span>
+                            <span class="bg-slate-200/50 text-slate-500 text-xs px-3 py-1 rounded-full font-medium"></span>
                         </div>
-                    @endforelse
+                @endforelse
                 </div>
-
                 <div class="p-4 bg-white/80 backdrop-blur-md border-t border-slate-200 z-10">
                     <form action="{{ route('chat.store', $contactoSeleccionado->id) }}" method="POST" enctype="multipart/form-data" class="flex items-center space-x-3 rounded-2xl bg-slate-100 border border-slate-200 px-2 py-2 shadow-inner">
                         @csrf
-                        
                         <button type="button" onclick="document.getElementById('chat-file').click()" class="p-2 text-slate-400 hover:text-indigo-500 transition-colors" title="Adjuntar archivo">
                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
                         </button>
@@ -182,8 +263,7 @@
                             Enviar
                         </button>
                     </form>
-                </div>
-
+            
             @else
                 <div class="flex-1 flex flex-col items-center justify-center text-center p-8 z-10">
                     <div class="p-5 bg-white rounded-3xl border border-slate-200 mb-6 shadow-sm">
@@ -192,9 +272,10 @@
                     <h2 class="text-2xl font-bold text-slate-800 mb-2">Comienza a chatear</h2>
                     <p class="text-slate-500 max-w-sm text-sm">Selecciona un contacto en el menú lateral para enviar mensajes de forma segura.</p>
                 </div>
-            @endisset
+            @endif
         </div>
     </div>
+    
 
     <script type="module">
         document.addEventListener("DOMContentLoaded", function() {
@@ -281,6 +362,57 @@
                 alert('Error al actualizar avatar');
             });
         });
+        
+    </script>
+        <div id="modalGrupo"class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+    <div class="bg-white w-[400px] rounded-xl shadow-2xl p-6 relative">
+        <h2 class="text-lg font-semibold mb-4">Crear Grupo</h2>
+        <form method="POST" action="/groups/store">
+            @csrf
+            <input
+                type="text"
+                name="name"
+                placeholder="Nombre del grupo"
+                class="w-full border rounded-lg p-2 mb-4"
+                required
+            >
+            <p class="text-sm font-medium mb-2">Seleccionar usuarios</p>
+            <div class="border rounded-lg p-3 max-h-40 overflow-y-auto">
+                @foreach($contactos as $contacto)
+                <label class="flex items-center gap-2 mb-2 cursor-pointer">
+                    <input
+                        type="checkbox"
+                        name="contactos[]"
+                        value="{{ $contacto->id }}"
+                        class="accent-indigo-600">
+                    <span>{{ $contacto->name }}</span>
+                </label>
+                @endforeach
+            </div>
+            <div class="flex justify-end gap-3 mt-5">
+                <button
+                    type="button"
+                    onclick="cerrarModalGrupo()"
+                    class="px-4 py-2 text-gray-600 hover:text-black"
+                >
+                    Cancelar
+                </button>
+                <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">
+                    Crear
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <script>
+    function abrirModalGrupo(){
+        document.getElementById("modalGrupo").classList.remove("hidden");
+    }
+
+    function cerrarModalGrupo(){
+        document.getElementById("modalGrupo").classList.add("hidden");
+    }
     </script>
 </body>
 </html>

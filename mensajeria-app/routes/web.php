@@ -6,6 +6,21 @@ use App\Http\Controllers\AvatarController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Artisan;
 use App\Models\User;
+use App\Http\Controllers\GroupController;
+
+Route::get('/groups',[GroupController::class,'index']);
+Route::get('/groups/{id}',[GroupController::class,'show']);
+Route::post('/groups/message',[GroupController::class,'sendMessage']);
+Route::post('/group/message',[ChatController::class,'sendGroupMessage'])->middleware('auth');
+Route::post('/group/send', [GroupController::class, 'sendMessage'])->name('group.send');
+Route::get('/chat/{id}', [ChatController::class,'show'])->name('chat.show');
+Route::get('/group/{id}', [ChatController::class, 'showGroup'])->name('group.show');
+Route::get('/group/{id}', [App\Http\Controllers\GroupController::class, 'show']);
+Route::post('/group/{id}/send', [App\Http\Controllers\GroupController::class, 'sendMessage']);
+Route::post('/groups/store', [GroupController::class, 'store']);
+Route::get('/group/{id}', [GroupController::class, 'show']);
+Route::post('/group/{id}/send', [GroupController::class, 'sendMessage']);
+Route::post('/groups/store', [GroupController::class, 'store']);
 
 Route::get('/', function () {
     return redirect()->route('login');

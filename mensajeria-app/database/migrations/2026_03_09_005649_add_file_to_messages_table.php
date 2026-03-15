@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('file_path')->nullable(); // La ruta del archivo en el servidor
             $table->string('file_type')->nullable(); // Si es 'image', 'video' o 'document'
             $table->string('file_name')->nullable(); // El nombre original del archivo (ej. reporte.pdf)
-            
+            $table->foreignId('group_id')->nullable()->constrained()->cascadeOnDelete();
             // Hacemos que el cuerpo del mensaje sea opcional
             $table->string('body', 1000)->nullable()->change();
         });
