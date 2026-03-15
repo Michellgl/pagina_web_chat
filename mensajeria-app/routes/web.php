@@ -11,7 +11,6 @@ use App\Http\Controllers\GroupController;
 Route::get('/groups',[GroupController::class,'index']);
 Route::get('/groups/{id}',[GroupController::class,'show']);
 Route::post('/groups/message',[GroupController::class,'sendMessage']);
-Route::post('/group/message',[ChatController::class,'sendGroupMessage'])->middleware('auth');
 Route::post('/group/send', [GroupController::class, 'sendMessage'])->name('group.send');
 Route::get('/chat/{id}', [ChatController::class,'show'])->name('chat.show');
 Route::get('/group/{id}', [ChatController::class, 'showGroup'])->name('group.show');
