@@ -15,6 +15,8 @@ return new class extends Migration
 
     public function down()
     {
-       
+        Schema::table('messages', function (Blueprint $table) {
+            $table->unsignedBigInteger('receiver_id')->nullable(false)->change();
+        });
     }
 };
